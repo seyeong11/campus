@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="margin-bottom: 24px; padding: 24px;">
+    <div style="margin-bottom: 20px;">
+        <h2 style="font-size: 1.3rem; font-weight: 800; color: #0f172a; margin-bottom: 6px;">📂 내 고장 신고 내역</h2>
+        <p style="font-size: 0.88rem; color: #64748b;">학번을 입력하시면 본인이 접수한 모든 건의 실시간 처리 현황을 확인하실 수 있습니다.</p>
+    </div>
+
+    <!-- 학번 조회 바 -->
+    <form method="GET" action="{{ url_for('my_reports') }}" style="display: flex; gap: 10px; max-width: 500px;">
+        <input type="text" name="student_id" value="{{ student_id }}" placeholder="본인의 학번을 입력하세요 (예: 2221036)" required style="flex: 1; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; outline: none;">
+        <button type="submit" style="padding: 11px 20px; background: #0f172a; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer;">내역 조회</button>
+    </form>
+</div>
+
+{% if student_id %}
+    <div style="margin-bottom: 14px; font-size: 0.9rem; font-weight: 600; color: #475569;">
+        조회된 학번: <strong style="color: #2563eb;">{{ student_id }}</strong> (총 {{ reports|length }}건)
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for r in reports %}
+        <div class="card" style="display: flex; gap: 20px; align-items: flex-start;">
+            <!-- 이미지 썸네일 -->
+            {% if r.image_filename %}
+            <div style="width: 130px; height: 130px; flex-shrink: 0; border-radius: 10px; overflow: hidden; background: #f1f5f9; border: 1px solid #e2e8f0;">
+                <img src="{{ url_for('static', filename='uploads/' + r.image_filename) }}" alt="현장 사진" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            {% else %}
+            <div style="width: 130px; height: 130px; flex-shrink: 0; border-radius: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.8rem; gap: 4px;">
+                <span style="font-size: 1.4rem;">📷</span>
+                <span>사진 없음</span>
+            </div>
+            {% endif %}
+
+            <!-- 본문 내용 -->
+            <div style="flex: 1; min-width: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 0.82rem; font-weight: 700; color: #2563eb; background: #eff6ff; padding: 2px 8px; border-radius: 4px;">{{ r.building }} {{ r.room_detail }}</span>
+                        <span style="font-size: 0.82rem; color: #64748b;">{{ r.facility_type }}</span>
+                    </div>
+                    <span class="status-badge {% if r.status == '접수대기' %}status-waiting{% elif r.status == '보수진행중' %}status-progress{% else %}status-done{% endif %}">
+                        ● {{ r.status }}
+                    </span>
+                </div>
+
+                <h3 style="font-size: 1.12rem; font-weight: 700; color: #0f172a; margin-bottom: 6px;">{{ r.title }}</h3>
+                <p style="font-size: 0.92rem; color: #475569; line-height: 1.5; margin-bottom: 14px; word-break: break-word;">{{ r.description }}</p>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 12px; font-size: 0.8rem; color: #94a3b8;">
+                    <span>접수일시: {{ r.created_at }}</span>
+
+                    <!-- 접수대기 상태일 때만 본인 취소 가능 -->
+                    {% if r.status == '접수대기' %}
+                    <form method="POST" action="{{ url_for('cancel_report', report_id=r.id) }}" onsubmit="return confirm('이 신고 건 접수를 취소하시겠습니까?');">
+                        <input type="hidden" name="student_id" value="{{ student_id }}">
+                        <button type="submit" style="padding: 4px 10px; font-size: 0.8rem; background: #fff; color: #dc2626; border: 1px solid #fecaca; border-radius: 6px; cursor: pointer; font-weight: 600;">접수 취소</button>
+                    </form>
+                    {% else %}
+                    <span style="color: #64748b; font-size: 0.8rem;">※ 보수 시작 후에는 취소할 수 없습니다.</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card" style="text-align: center; padding: 40px; color: #94a3b8; font-size: 0.92rem;">
+            해당 학번으로 등록된 고장 접수 내역이 없습니다.
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card" style="text-align: center; padding: 50px 20px; color: #64748b;">
+        <span style="font-size: 2.2rem; display: block; margin-bottom: 12px;">🔍</span>
+        <div style="font-size: 1rem; font-weight: 600;">조회하실 학번을 상단 검색창에 입력해 주세요.</div>
+    </div>
+{% endif %}
+{% endblock %}

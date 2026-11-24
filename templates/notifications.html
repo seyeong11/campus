@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    /* 알림 카드 기본 및 읽음/안읽음 상태 스타일 */
+    .notif-box {
+        padding: 14px 18px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .notif-unread {
+        border: 1px solid #bfdbfe;
+        background-color: #eff6ff;
+    }
+    .notif-read {
+        border: 1px solid #e2e8f0;
+        background-color: #ffffff;
+    }
+    .notif-msg {
+        font-size: 0.92rem;
+        color: #1e293b;
+        margin-bottom: 4px;
+    }
+    .notif-msg-unread {
+        font-weight: 700;
+    }
+    .notif-msg-read {
+        font-weight: 500;
+    }
+</style>
+
+<div class="card" style="max-width: 680px; margin: 0 auto; padding: 28px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="font-size: 1.3rem; font-weight: 800; color: #0f172a;">🔔 내 접수 알림함</h2>
+        {% if unread_count > 0 %}
+        <span style="background: #ef4444; color: white; font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 20px;">
+            읽지 않음 {{ unread_count }}건
+        </span>
+        {% endif %}
+    </div>
+
+    <!-- 학번 조회 폼 -->
+    <form method="GET" action="{{ url_for('my_notifications') }}" style="display: flex; gap: 8px; margin-bottom: 24px;">
+        <input type="text" name="student_id" value="{{ student_id }}" placeholder="본인의 학번을 입력하세요 (예: 2221036)" required style="flex: 1; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; outline: none;">
+        <button type="submit" style="padding: 11px 20px; background: #0f172a; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer;">알림 조회</button>
+    </form>
+
+    <!-- 알림 목록 -->
+    {% if student_id %}
+        <div style="display: flex; flex-direction: column;">
+            {% for n in notifications %}
+            <div class="notif-box {% if n.is_read %}notif-read{% else %}notif-unread{% endif %}">
+                <div>
+                    <div class="notif-msg {% if n.is_read %}notif-msg-read{% else %}notif-msg-unread{% endif %}">
+                        {{ n.message }}
+                    </div>
+                    <div style="font-size: 0.78rem; color: #94a3b8;">
+                        수신일시: {{ n.created_at }} {% if n.is_read %}• 확인 완료{% endif %}
+                    </div>
+                </div>
+
+                {% if not n.is_read %}
+                <form method="POST" action="{{ url_for('mark_as_read', notif_id=n.id) }}">
+                    <input type="hidden" name="student_id" value="{{ student_id }}">
+                    <button type="submit" style="padding: 6px 10px; font-size: 0.8rem; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">읽음</button>
+                </form>
+                {% endif %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 30px; color: #94a3b8; font-size: 0.9rem;">
+                수신된 알림 내역이 없습니다.
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 40px; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1; color: #64748b; font-size: 0.9rem;">
+            고장 신고 시 입력하셨던 <strong>학번</strong>을 입력하면 처리 현황 알림을 확인할 수 있습니다.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

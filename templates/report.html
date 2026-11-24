@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width: 640px; margin: 10px auto; padding: 32px;">
+    <div style="margin-bottom: 24px;">
+        <h2 style="font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: 6px;">🚨 시설 고장 및 불편 신고</h2>
+        <p style="font-size: 0.88rem; color: #64748b;">캠퍼스 내 파손되거나 작동하지 않는 시설을 알려주시면 신속히 조치하겠습니다.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('report_facility') }}" enctype="multipart/form-data">
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 8px;">신청자 학번</label>
+            <input type="text" name="student_id" placeholder="학번 7자리를 입력하세요" required style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; outline: none;">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px;">
+            <div>
+                <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 8px;">건물 위치</label>
+                <select name="building" required style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; outline: none;">
+                    <option value="우당관">우당관</option>
+                    <option value="지혜관">지혜관</option>
+                    <option value="충효관">충효관</option>
+                    <option value="학생회관">학생회관</option>
+                </select>
+            </div>
+            <div>
+                <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 8px;">상세 위치</label>
+                <input type="text" name="room_detail" placeholder="예: 3층 302호 강의실" required style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; outline: none;">
+            </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 8px;">설비 분류</label>
+            <select name="facility_type" required style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; outline: none;">
+                <option value="빔프로젝터/음향">빔프로젝터 / 음향 장비</option>
+                <option value="냉난방기/에어컨">냉난방기 / 에어컨 / 히터</option>
+                <option value="조명/전기">조명 / 콘센트 / 전기</option>
+                <option value="책걸상/도어/창문">책걸상 / 강의실 출입문 / 창문</option>
+                <option value="화장실/수도">화장실 / 수도 배관</option>
+                <option value="기타">기타 교내 시설</option>
+            </select>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 8px;">신고 제목</label>
+            <input type="text" name="title" placeholder="간단명료한 고장 증상을 적어주세요" required style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; outline: none;">
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 8px;">상세 설명</label>
+            <textarea name="description" rows="4" placeholder="발생 시각, 구체적인 파손 상태 등을 작성해 주시면 처리에 도움이 됩니다." required style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; outline: none; resize: vertical;"></textarea>
+        </div>
+
+        <div style="margin-bottom: 28px;">
+            <label style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 8px;">현장 사진 첨부</label>
+            <div style="border: 2px dashed #cbd5e1; border-radius: 8px; padding: 16px; background: #f8fafc; text-align: center;">
+                <input type="file" name="photo" accept=".png, .jpg, .jpeg" style="font-size: 0.88rem; color: #64748b;">
+                <p style="font-size: 0.78rem; color: #94a3b8; margin-top: 6px;">5MB 이하의 이미지 파일(.jpg, .jpeg, .png)만 업로드 가능</p>
+            </div>
+        </div>
+
+        <button type="submit" style="width: 100%; padding: 14px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s;">접수 신청 완료</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- 관리자 전용 통계 카드 -->
+{% if session.get('is_admin') %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px;">
+    <div class="card" style="padding: 18px; border-left: 5px solid #0f172a;">
+        <span style="font-size: 0.8rem; font-weight: 600; color: #64748b;">전체 접수 내역</span>
+        <div style="font-size: 1.7rem; font-weight: 800; color: #0f172a; margin-top: 4px;">{{ stats.total }} <span style="font-size: 1rem; font-weight: 500;">건</span></div>
+    </div>
+    <div class="card" style="padding: 18px; border-left: 5px solid #dc2626;">
+        <span style="font-size: 0.8rem; font-weight: 600; color: #64748b;">조치 대기 중</span>
+        <div style="font-size: 1.7rem; font-weight: 800; color: #dc2626; margin-top: 4px;">{{ stats.waiting }} <span style="font-size: 1rem; font-weight: 500;">건</span></div>
+    </div>
+    <div class="card" style="padding: 18px; border-left: 5px solid #d97706;">
+        <span style="font-size: 0.8rem; font-weight: 600; color: #64748b;">수리 진행 중</span>
+        <div style="font-size: 1.7rem; font-weight: 800; color: #d97706; margin-top: 4px;">{{ stats.progress }} <span style="font-size: 1rem; font-weight: 500;">건</span></div>
+    </div>
+    <div class="card" style="padding: 18px; border-left: 5px solid #16a34a;">
+        <span style="font-size: 0.8rem; font-weight: 600; color: #64748b;">수리 완료</span>
+        <div style="font-size: 1.7rem; font-weight: 800; color: #16a34a; margin-top: 4px;">{{ stats.done }} <span style="font-size: 1rem; font-weight: 500;">건</span></div>
+    </div>
+</div>
+{% endif %}
+
+<!-- 필터 & 검색 섹션 -->
+<div class="card" style="margin-bottom: 24px; padding: 18px 20px;">
+    <form method="GET" action="{{ url_for('index') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        <select name="building" style="padding: 10px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.9rem; outline: none; cursor: pointer;">
+            <option value="">모든 건물</option>
+            <option value="우당관" {% if selected_building == '우당관' %}selected{% endif %}>우당관</option>
+            <option value="지혜관" {% if selected_building == '지혜관' %}selected{% endif %}>지혜관</option>
+            <option value="충효관" {% if selected_building == '충효관' %}selected{% endif %}>충효관</option>
+            <option value="학생회관" {% if selected_building == '학생회관' %}selected{% endif %}>학생회관</option>
+        </select>
+
+        <select name="status" style="padding: 10px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.9rem; outline: none; cursor: pointer;">
+            <option value="">모든 처리상태</option>
+            <option value="접수대기" {% if selected_status == '접수대기' %}selected{% endif %}>접수대기</option>
+            <option value="보수진행중" {% if selected_status == '보수진행중' %}selected{% endif %}>보수진행중</option>
+            <option value="처리완료" {% if selected_status == '처리완료' %}selected{% endif %}>처리완료</option>
+        </select>
+
+        <div style="flex: 1; min-width: 220px; position: relative;">
+            <input type="text" name="keyword" value="{{ keyword }}" placeholder="설비, 위치, 상세 내용 검색" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.9rem; outline: none;">
+        </div>
+
+        <button type="submit" style="padding: 10px 20px; background: #0f172a; color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer;">조회하기</button>
+        <a href="{{ url_for('index') }}" style="padding: 10px 14px; background: #f1f5f9; color: #475569; text-decoration: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600;">필터 초기화</a>
+    </form>
+</div>
+
+<!-- 신고 리스트 -->
+<div style="display: flex; flex-direction: column; gap: 16px;">
+    {% for r in reports %}
+    <div class="card" style="display: flex; gap: 20px; align-items: flex-start; transition: transform 0.15s ease, box-shadow 0.15s ease;">
+        <!-- 이미지 썸네일 -->
+        {% if r.image_filename %}
+        <div style="width: 130px; height: 130px; flex-shrink: 0; border-radius: 10px; overflow: hidden; background: #f1f5f9; border: 1px solid #e2e8f0;">
+            <img src="{{ url_for('static', filename='uploads/' + r.image_filename) }}" alt="현장 사진" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        {% else %}
+        <div style="width: 130px; height: 130px; flex-shrink: 0; border-radius: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.8rem; gap: 4px;">
+            <span style="font-size: 1.4rem;">📷</span>
+            <span>사진 없음</span>
+        </div>
+        {% endif %}
+
+        <!-- 본문 내용 -->
+        <div style="flex: 1; min-width: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 0.82rem; font-weight: 700; color: #2563eb; background: #eff6ff; padding: 2px 8px; border-radius: 4px;">{{ r.building }} {{ r.room_detail }}</span>
+                    <span style="font-size: 0.82rem; color: #64748b;">{{ r.facility_type }}</span>
+                </div>
+                <span class="status-badge {% if r.status == '접수대기' %}status-waiting{% elif r.status == '보수진행중' %}status-progress{% else %}status-done{% endif %}">
+                    ● {{ r.status }}
+                </span>
+            </div>
+
+            <h3 style="font-size: 1.12rem; font-weight: 700; color: #0f172a; margin-bottom: 6px;">{{ r.title }}</h3>
+            <p style="font-size: 0.92rem; color: #475569; line-height: 1.5; margin-bottom: 14px; word-break: break-word;">{{ r.description }}</p>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 12px; font-size: 0.8rem; color: #94a3b8;">
+                <span>접수: {{ r.student_id[:4] }}*** ({{ r.created_at[:16] }})</span>
+
+                <!-- 관리자 조작 패널 -->
+                {% if session.get('is_admin') %}
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <form method="POST" action="{{ url_for('update_status', report_id=r.id) }}" style="display: flex; gap: 4px;">
+                        <select name="status" style="font-size: 0.8rem; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; outline: none; background: #fff;">
+                            <option value="접수대기" {% if r.status == '접수대기' %}selected{% endif %}>접수대기</option>
+                            <option value="보수진행중" {% if r.status == '보수진행중' %}selected{% endif %}>보수진행중</option>
+                            <option value="처리완료" {% if r.status == '처리완료' %}selected{% endif %}>처리완료</option>
+                        </select>
+                        <button type="submit" style="padding: 4px 10px; font-size: 0.8rem; background: #0f172a; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">상태변경</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('delete_report', report_id=r.id) }}" onsubmit="return confirm('이 신고 내역을 완전히 삭제하시겠습니까?');">
+                        <button type="submit" style="padding: 4px 8px; font-size: 0.8rem; background: #fff; color: #ef4444; border: 1px solid #fecaca; border-radius: 6px; cursor: pointer; font-weight: 600;">삭제</button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 50px 20px;">
+        <span style="font-size: 2.5rem; display: block; margin-bottom: 10px;">🔍</span>
+        <div style="font-size: 1.05rem; font-weight: 600; color: #475569;">일치하는 신고 내역이 없습니다.</div>
+        <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 4px;">다른 검색어나 건물 조건을 선택해 보세요.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>캠퍼스 시설 고장·불편 신고 센터</title>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-sub: #64748b;
+            --border-color: #e2e8f0;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Pretendard Variable", Pretendard, -apple-system, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; padding-bottom: 80px; }
+
+        .navbar {
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 12px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+        .navbar-brand {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links { display: flex; align-items: center; gap: 8px; }
+        .nav-btn-default {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--text-sub);
+            transition: all 0.2s;
+        }
+        .nav-btn-default:hover {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+        }
+        .nav-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: none;
+            background-color: var(--primary);
+            color: #ffffff !important;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+            transition: background-color 0.2s;
+        }
+        .nav-btn-primary:hover { background-color: var(--primary-hover); }
+
+        .container { max-width: 960px; margin: 32px auto; padding: 0 20px; }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .status-waiting { background-color: #fef2f2; color: #dc2626; border: 1px solid #fee2e2; }
+        .status-progress { background-color: #fffbeb; color: #d97706; border: 1px solid #fef3c7; }
+        .status-done { background-color: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; }
+
+        .alert {
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 24px;
+            font-size: 0.92rem;
+            font-weight: 500;
+        }
+        .alert-success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .alert-danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .alert-info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="navbar-brand">
+            <span>🛠️</span> <span>캠퍼스 시설 불편 신고 센터</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}" class="nav-btn-default">
+                <span>📋</span> 전체 현황
+            </a>
+            <!-- 내 접수 내역 메뉴 -->
+            <a href="{{ url_for('my_reports') }}" class="nav-btn-default">
+                <span>📂</span> 내 접수 내역
+            </a>
+            <a href="{{ url_for('my_notifications') }}" class="nav-btn-default">
+                <span>🔔</span> 알림함
+            </a>
+            <a href="{{ url_for('report_facility') }}" class="nav-btn-primary">
+                <span>✏️</span> 고장 접수
+            </a>
+
+            <div style="width: 1px; height: 18px; background: #e2e8f0; margin: 0 4px;"></div>
+
+            {% if session.get('is_admin') %}
+                <span style="display: inline-flex; align-items: center; gap: 4px; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700;">
+                    🛡️ 관리자 모드
+                </span>
+                <a href="{{ url_for('admin_logout') }}" class="nav-btn-default" style="color: #ef4444; font-size: 0.82rem; padding: 6px 10px;">
+                    로그아웃
+                </a>
+            {% else %}
+                <a href="{{ url_for('admin_login') }}" class="nav-btn-default" style="font-size: 0.82rem; border: 1px solid var(--border-color); padding: 6px 10px;">
+                    <span>🔒</span> 관리자
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for cat, msg in messages %}
+              <div class="alert alert-{{ cat }}">{{ msg }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

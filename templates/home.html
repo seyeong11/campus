@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    /* 메인 히어로 섹션 */
+    .hero-banner {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-radius: 16px;
+        padding: 44px 36px;
+        color: #ffffff;
+        margin-bottom: 28px;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.2);
+    }
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(37, 99, 235, 0.3);
+        border: 1px solid rgba(147, 197, 253, 0.3);
+        color: #93c5fd;
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        margin-bottom: 14px;
+    }
+    .hero-title {
+        font-size: 1.85rem;
+        font-weight: 800;
+        line-height: 1.35;
+        margin-bottom: 12px;
+        letter-spacing: -0.5px;
+    }
+    .hero-desc {
+        font-size: 0.98rem;
+        color: #cbd5e1;
+        line-height: 1.6;
+        max-width: 600px;
+        margin-bottom: 24px;
+    }
+    .hero-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .btn-hero-primary {
+        background: #2563eb;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 0.2s;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+    .btn-hero-primary:hover { background: #1d4ed8; }
+    .btn-hero-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s;
+    }
+    .btn-hero-secondary:hover { background: rgba(255, 255, 255, 0.2); }
+
+    /* 기능 숏컷 카드 그리드 */
+    .service-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+    }
+    .service-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .service-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+        border-color: #94a3b8;
+    }
+    .service-icon {
+        font-size: 1.8rem;
+        margin-bottom: 12px;
+    }
+    .service-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 4px;
+    }
+    .service-desc {
+        font-size: 0.82rem;
+        color: #64748b;
+        line-height: 1.45;
+    }
+
+    /* 통계 대시보드 섹션 */
+    .stats-section {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 32px;
+    }
+    .stats-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+    }
+    .stat-item {
+        background: #f8fafc;
+        border-radius: 8px;
+        padding: 16px;
+        text-align: center;
+        border: 1px solid #edf2f7;
+    }
+    .stat-label { font-size: 0.8rem; font-weight: 600; color: #64748b; }
+    .stat-value { font-size: 1.6rem; font-weight: 800; margin-top: 4px; }
+</style>
+
+<!-- 메인 히어로 배너 -->
+<div class="hero-banner">
+    <div class="hero-badge">🏛️ 캠퍼스 스마트 행정 서비스</div>
+    <h1 class="hero-title">시설 고장 및 환경 불편,<br>사진 한 장으로 간편하게 접수하세요</h1>
+    <p class="hero-desc">
+        강의실 빔프로젝터, 냉난방기, 조명, 화장실 등 교내 시설의 고장 증상을 등록해 주시면 시설관리팀에서 신속하게 확인 후 조치합니다.
+    </p>
+    <div class="hero-actions">
+        <a href="{{ url_for('report_facility') }}" class="btn-hero-primary">✏️ 지금 바로 고장 신고하기</a>
+        <a href="{{ url_for('list_reports') }}" class="btn-hero-secondary">📋 전체 처리 현황 보기</a>
+    </div>
+</div>
+
+<!-- 주요 메뉴 바로가기 그리드 -->
+<div class="service-grid">
+    <a href="{{ url_for('report_facility') }}" class="service-card">
+        <div>
+            <div class="service-icon">🛠️</div>
+            <div class="service-title">고장 접수 신청</div>
+            <div class="service-desc">현장 사진 첨부 및 건물/호실별 상세 증상 등록</div>
+        </div>
+    </a>
+    <a href="{{ url_for('list_reports') }}" class="service-card">
+        <div>
+            <div class="service-icon">📊</div>
+            <div class="service-title">실시간 현황판</div>
+            <div class="service-desc">건물별, 상태별 고장 현황 필터링 및 조치 조회</div>
+        </div>
+    </a>
+    <a href="{{ url_for('my_reports') }}" class="service-card">
+        <div>
+            <div class="service-icon">📂</div>
+            <div class="service-title">내 접수 내역</div>
+            <div class="service-desc">학번 조회를 통한 본인 접수 건 실시간 추적 및 취소</div>
+        </div>
+    </a>
+    <a href="{{ url_for('my_notifications') }}" class="service-card">
+        <div>
+            <div class="service-icon">🔔</div>
+            <div class="service-title">진행 알림함</div>
+            <div class="service-desc">수리 진행 및 처리 완료 단계별 인앱 알림 확인</div>
+        </div>
+    </a>
+</div>
+
+<!-- 실시간 조치 현황 집계 카드 -->
+<div class="stats-section">
+    <div class="stats-header">
+        <div>
+            <h3 style="font-size: 1.15rem; font-weight: 800; color: #0f172a;">📊 시설 조치 처리 현황</h3>
+            <span style="font-size: 0.82rem; color: #64748b;">교내 모든 건물에서 접수된 전체 고장 처리 지표입니다.</span>
+        </div>
+        <a href="{{ url_for('list_reports') }}" style="font-size: 0.85rem; font-weight: 600; color: #2563eb; text-decoration: none;">상세 목록 ➔</a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-item">
+            <div class="stat-label">총 접수 건수</div>
+            <div class="stat-value" style="color: #0f172a;">{{ stats.total }}건</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">조치 대기</div>
+            <div class="stat-value" style="color: #dc2626;">{{ stats.waiting }}건</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">수리 진행 중</div>
+            <div class="stat-value" style="color: #d97706;">{{ stats.progress }}건</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">수리 완료</div>
+            <div class="stat-value" style="color: #16a34a;">{{ stats.done }}건</div>
+        </div>
+    </div>
+</div>
+
+<!-- 최근 접수된 신고 미리보기 -->
+<div class="card" style="padding: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #0f172a;">🕒 최근 접수된 시설 불편 사항</h3>
+        <a href="{{ url_for('list_reports') }}" style="font-size: 0.85rem; font-weight: 600; color: #64748b; text-decoration: none;">더보기</a>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+        {% for r in recent_reports %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #f8fafc; border-radius: 8px; border: 1px solid #edf2f7;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="status-badge {% if r.status == '접수대기' %}status-waiting{% elif r.status == '보수진행중' %}status-progress{% else %}status-done{% endif %}">
+                    {{ r.status }}
+                </span>
+                <span style="font-weight: 700; font-size: 0.92rem; color: #1e293b;">[{{ r.building }} {{ r.room_detail }}] {{ r.title }}</span>
+            </div>
+            <span style="font-size: 0.78rem; color: #94a3b8;">{{ r.created_at[:10] }}</span>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 20px; color: #94a3b8; font-size: 0.88rem;">
+            등록된 신고 내역이 없습니다.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

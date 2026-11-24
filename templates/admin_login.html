@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width: 420px; margin: 40px auto; padding: 32px;">
+    <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 8px;">🔐 시설관리자 로그인</h2>
+    <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 24px;">신고 처리 및 수리 상태를 관리하기 위해 인증해 주세요.</p>
+
+    <form method="POST" action="{{ url_for('admin_login') }}">
+        <div style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px;">관리자 계정</label>
+            <input type="text" name="username" placeholder="admin" required style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+
+        <div style="margin-bottom: 24px;">
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px;">비밀번호</label>
+            <input type="password" name="password" placeholder="admin1234!" required style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+
+        <button type="submit" style="width: 100%; padding: 11px; background: #0f172a; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">인증 및 콘솔 진입</button>
+    </form>
+</div>
+{% endblock %}
